@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h4 class="alert-heading">🎨 HDR 重建结果</h4>
+            <p class="mb-0">以下是处理后的图片效果</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 原图展示 -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">原始图片</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ url_for('static', filename='uploads/' + original_file.saved_filename) }}" 
+                     class="img-fluid" 
+                     alt="原始图片"
+                     style="max-height: 400px; max-width: 100%;">
+                <p class="mt-2 text-muted">{{ original_file.filename }}</p>
+                <p class="text-muted small">上传于: {{ original_file.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 处理后图片展示 -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">HDR 重建结果</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ url_for('static', filename='uploads/processed/' + processed_filename) }}" 
+                     class="img-fluid" 
+                     alt="HDR结果"
+                     style="max-height: 400px; max-width: 100%;">
+                <p class="mt-2 text-muted">处理后的图片</p>
+                
+                <!-- 操作按钮 -->
+                <div class="mt-3 btn-group" role="group">
+                    <a href="{{ url_for('static', filename='uploads/processed/' + processed_filename) }}" 
+                       download
+                       class="btn btn-success">
+                        下载结果
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                        返回功能界面
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 对比说明 -->
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5>关于 HDR 重建</h5>
+                <p>HDR（高动态范围）重建能够增强图像的细节和色彩范围，使图片看起来更加生动自然。</p>
+                <p class="mb-0 text-muted small">注意：当前为示例效果，实际 HDR 处理效果可能因算法而异。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

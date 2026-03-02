@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h4 class="alert-heading">🎮 三维重建效果演示</h4>
+            <p class="mb-0">以下是基于您上传的视频生成的三维重建效果</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 左侧：原始视频 -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">原始视频</h5>
+            </div>
+            <div class="card-body text-center">
+                <video controls style="max-width: 100%; max-height: 300px;">
+                    <source src="{{ url_for('static', filename='uploads/' + original_file.saved_filename) }}" 
+                            type="{{ original_file.mime_type }}">
+                    您的浏览器不支持视频播放
+                </video>
+                <p class="mt-2 text-muted">{{ original_file.filename }}</p>
+                {% if original_file.description %}
+                    <p class="text-muted small">{{ original_file.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 右侧：三维重建结果（开发者指定的视频） -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">三维重建结果</h5>
+            </div>
+            <div class="card-body text-center">
+                <!-- 这里播放开发者指定的视频 -->
+                <video controls style="max-width: 100%; max-height: 300px;" autoplay loop>
+                    <source src="{{ url_for('static', filename='demo/3d_reconstruction_demo.mp4') }}" 
+                            type="video/mp4">
+                    您的浏览器不支持视频播放
+                </video>
+                <p class="mt-2 text-muted">三维重建演示视频</p>
+                <p class="text-muted small">基于深度学习的三维重建算法</p>
+                
+                <!-- 操作按钮 -->
+                <div class="mt-3 btn-group" role="group">
+                    <a href="{{ url_for('static', filename='demo/3d_reconstruction_demo.mp4') }}" 
+                       download
+                       class="btn btn-success">
+                        下载演示视频
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                        返回功能界面
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 技术说明 -->
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5>关于三维重建</h5>
+                <p>三维重建技术通过分析视频中的多视角图像，重建出物体的三维模型。本演示使用先进的深度学习算法，将普通视频转换为三维模型。</p>
+                <p class="mb-0 text-muted small">注意：当前为演示效果，实际重建结果可能因视频质量而异。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

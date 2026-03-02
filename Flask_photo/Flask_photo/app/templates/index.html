@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="jumbotron text-center py-5 bg-light rounded-3 mb-4">
+    <h1 class="display-4">欢迎来到图像重建与三维可视化系统！</h1>
+    <p class="lead">这是一个基于 Flask 框架构建的 Web 应用，包含图像上传、HDR图像重建、三维模型生成、重建视频展示等功能。</p>
+    <hr class="my-4">
+
+    <!-- 根据用户登录状态显示不同内容 -->
+    {% if current_user.is_authenticated %}
+        <!-- 已登录状态显示 -->
+        <p class="lead">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('dashboard') }}" role="button">进入功能界面</a>
+        </p>
+        <p>欢迎回来，{{ current_user.username }}！</p>
+    {% else %}
+        <!-- 未登录状态显示注册登录按钮 -->
+        <p class="lead">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}" role="button">注册</a>
+            <a class="btn btn-outline-primary btn-lg" href="{{ url_for('login') }}" role="button">登录</a>
+        </p>
+        <p>立即注册开始使用，探索更多功能。</p>
+    {% endif %}
+</div>
+
+<!-- 功能展示区域 -->
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="card-title">功能1</h3>
+                <p class="card-text">图片或视频上传</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="card-title">功能2</h3>
+                <p class="card-text">HDR重建</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="card-title">功能3</h3>
+                <p class="card-text">三维重建视频展示</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 额外信息区域 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5>关于本应用</h5>
+                <p>这是一个使用 Flask 框架构建的 Web 应用程序，主要功能包括：</p>
+                <ul>
+                    <li>用户注册和登录</li>
+                    <li>密码加密存储</li>
+                    <li>图片、视频文件上传和预览</li>
+                    <li>HDR图像重建</li>
+                    <li>三维重建</li>
+                    <li>支持重建结果下载</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

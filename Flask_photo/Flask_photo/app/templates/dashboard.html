@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-success">
+            <h4 class="alert-heading">📁 媒体文件管理</h4>
+            <p class="mb-0">您可以上传图片和视频，并在这里预览它们。</p>
+        </div>
+    </div>
+</div>
+
+<!-- 上传表单卡片 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">上传新文件</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ upload_form.hidden_tag() }}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ upload_form.file.label(class="form-label") }}
+                            {{ upload_form.file(class="form-control") }}
+                            {% if upload_form.file.errors %}
+                                {% for error in upload_form.file.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                {% endfor %}
+                            {% endif %}
+                            <small class="text-muted">支持格式：图片(jpg/png/gif) 视频(mp4/mov/avi) 最大64MB</small>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            {{ upload_form.file_type.label(class="form-label") }}
+                            {{ upload_form.file_type(class="form-select") }}
+                        </div>
+
+                        <div class="col-md-2 mb-3 d-flex align-items-end">
+                            {{ upload_form.submit(class="btn btn-primary w-100") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ upload_form.description.label(class="form-label") }}
+                        {{ upload_form.description(class="form-control", rows=2, placeholder="请输入文件描述（可选）") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 文件列表 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">我的文件 ({{ files|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if files %}
+                    <div class="row">
+                        {% for file in files %}
+                            <div class="col-md-4 col-lg-3 mb-4">
+                                <div class="card h-100">
+                                    <!-- 文件预览 -->
+                                    <div class="card-img-top text-center bg-light p-2" style="height: 180px; overflow: hidden;">
+                                        {% if file.file_type == 'image' %}
+                                            <img src="{{ url_for('static', filename='uploads/' + file.saved_filename) }}"
+                                                 alt="{{ file.filename }}"
+                                                 style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                        {% elif file.file_type == 'video' %}
+                                            <div class="position-relative">
+                                                <video style="max-width: 100%; max-height: 160px;" controls>
+                                                    <source src="{{ url_for('static', filename='uploads/' + file.saved_filename) }}"
+                                                            type="{{ file.mime_type }}">
+                                                    您的浏览器不支持视频预览
+                                                </video>
+                                            </div>
+                                        {% else %}
+                                            <div class="d-flex align-items-center justify-content-center h-100">
+                                                <span class="display-1">📄</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title text-truncate" title="{{ file.filename }}">
+                                            {{ file.filename }}
+                                        </h6>
+
+                                        {% if file.description %}
+                                            <p class="card-text small text-muted">{{ file.description }}</p>
+                                        {% endif %}
+
+                                        <p class="card-text small">
+                                            <span class="badge bg-{{ 'primary' if file.file_type == 'image' else 'info' }}">
+                                                {{ file.file_type }}
+                                            </span>
+                                            <span class="text-muted">{{ (file.file_size / 1024)|round(1) }} KB</span>
+                                        </p>
+
+                                        <p class="card-text small text-muted">
+                                            上传于: {{ file.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                        </p>
+                                    </div>
+
+                                    <div class="card-footer p-2 bg-transparent">
+                                        <div class="btn-group w-100" role="group">
+                                            <a href="{{ url_for('static', filename='uploads/' + file.saved_filename) }}"
+                                               target="_blank"
+                                               class="btn btn-sm btn-outline-primary">预览</a>
+
+                                                    <!-- 如果是图片，显示 HDR 按钮 -->
+                                                {% if file.file_type == 'image' %}
+                                                <form action="{{ url_for('hdr_process', file_id=file.id) }}"
+                                                method="POST"
+                                                style="display: inline;">
+                                            {{ delete_form.hidden_tag() }}
+                                            <button type="submit" class="btn btn-sm btn-outline-warning">HDR重建</button>
+                                                </form>
+                                            {% endif %}
+                                                    <!-- 如果是视频，显示三维重建按钮 -->
+                                                {% if file.file_type == 'video' %}
+                                                <a href="{{ url_for('show_3d_reconstruction', file_id=file.id) }}"
+                                                   class="btn btn-sm btn-outline-info">
+                                                    查看三维重建效果
+                                                </a>
+                                            {% endif %}
+
+                                            <!-- 删除按钮 -->
+                                            <form action="{{ url_for('delete_file', file_id=file.id) }}"
+                                                  method="POST"
+                                                  style="display: inline;"
+                                                  onsubmit="return confirm('确定要删除这个文件吗？');">
+                                                {{ delete_form.hidden_tag() }}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <p class="display-1 text-muted">📷</p>
+                        <h5 class="text-muted">还没有上传任何文件</h5>
+                        <p class="text-muted">点击上方按钮上传你的第一个文件</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
